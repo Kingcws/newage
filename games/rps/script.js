@@ -1,3 +1,5 @@
+import { saveScore } from "../../lib/scores.js";
+
 const CHOICES = ["가위", "바위", "보"];
 const VALID_CHOICES = new Set(CHOICES);
 const MAX_ROUNDS = 5;
@@ -125,6 +127,13 @@ function initGame() {
     const quitBtn = document.querySelector("#quit-btn");
     const restartBtn = document.querySelector("#restart-btn");
     const choiceBtns = document.querySelectorAll(".choice-btn");
+    const scoreSaveAreaEl = document.querySelector("#score-save-area");
+    const nicknameInputEl = document.querySelector("#nickname-input");
+    const saveScoreBtnEl = document.querySelector("#save-score-btn");
+    const saveStatusEl = document.querySelector("#save-status");
+
+    let isSavingScore = false;
+    let hasSavedScore = false;
 
     function render() {
         const isReady = gameState.state === "ready";
@@ -167,6 +176,19 @@ function initGame() {
         nextBtn.disabled = gameState.state !== "review";
         quitBtn.disabled = gameState.state !== "choosing" && gameState.state !== "review";
         restartBtn.disabled = gameState.state !== "finished";
+
+        const isFinished = gameState.state === "finished";
+        scoreSaveAreaEl.hidden = !isFinished;
+        nicknameInputEl.disabled = !isFinished || isSavingScore || hasSavedScore;
+        saveScoreBtnEl.disabled = !isFinished || isSavingScore || hasSavedScore;
+    }
+
+    function resetSaveState() {
+        isSavingScore = false;
+        hasSavedScore = false;
+        saveScoreBtnEl.textContent = "점수 저장";
+        saveStatusEl.textContent = "";
+        saveStatusEl.classList.remove("win", "lose");
     }
 
     function startGame() {
@@ -174,6 +196,7 @@ function initGame() {
             return;
         }
         resetAllValues();
+        resetSaveState();
         gameState.state = "choosing";
         render();
     }
@@ -229,6 +252,7 @@ function initGame() {
             return;
         }
         resetAllValues();
+        resetSaveState();
         gameState.state = "choosing";
         render();
     }
@@ -238,14 +262,41 @@ function initGame() {
             return;
         }
         resetAllValues();
+        resetSaveState();
         gameState.state = "ready";
         render();
+    }
+
+    async function handleSaveScore() {
+        if (gameState.state !== "finished" || isSavingScore || hasSavedScore) {
+            return;
+        }
+        isSavingScore = true;
+        saveScoreBtnEl.textContent = "저장 중...";
+        saveStatusEl.textContent = "";
+        saveStatusEl.classList.remove("win", "lose");
+        render();
+
+        try {
+            await saveScore(nicknameInputEl.value, "rps", gameState.wins);
+            hasSavedScore = true;
+            saveStatusEl.textContent = "점수가 저장되었습니다!";
+            saveStatusEl.classList.add("win");
+        } catch (error) {
+            saveStatusEl.textContent = error?.message || "점수 저장에 실패했습니다.";
+            saveStatusEl.classList.add("lose");
+        } finally {
+            isSavingScore = false;
+            saveScoreBtnEl.textContent = hasSavedScore ? "저장 완료" : "점수 저장";
+            render();
+        }
     }
 
     startBtn.addEventListener("click", startGame);
     nextBtn.addEventListener("click", nextRound);
     quitBtn.addEventListener("click", quitGame);
     restartBtn.addEventListener("click", restartGame);
+    saveScoreBtnEl.addEventListener("click", handleSaveScore);
     choiceBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
             playRound(btn.dataset.choice);

@@ -1,3 +1,5 @@
+import { saveScore } from "../../lib/scores.js";
+
 const SUITS = [
     { key: "spade", symbol: "♠", isRed: false },
     { key: "heart", symbol: "♥", isRed: true },
@@ -114,6 +116,13 @@ function initBlackjack() {
     const hitBtn = document.querySelector("#hit-btn");
     const standBtn = document.querySelector("#stand-btn");
     const newGameBtn = document.querySelector("#new-game-btn");
+    const scoreSaveAreaEl = document.querySelector("#score-save-area");
+    const nicknameInputEl = document.querySelector("#nickname-input");
+    const saveScoreBtnEl = document.querySelector("#save-score-btn");
+    const saveStatusEl = document.querySelector("#save-status");
+
+    let isSavingScore = false;
+    let hasSavedScore = false;
 
     function isDealerHoleHidden() {
         if (state.phase === "PLAYER_TURN") {
@@ -158,6 +167,11 @@ function initBlackjack() {
         hitBtn.disabled = !isPlayerTurn;
         standBtn.disabled = !isPlayerTurn;
         newGameBtn.disabled = !isFinishedOrReady;
+
+        const isResult = state.phase === "RESULT";
+        scoreSaveAreaEl.hidden = !isResult;
+        nicknameInputEl.disabled = !isResult || isSavingScore || hasSavedScore;
+        saveScoreBtnEl.disabled = !isResult || isSavingScore || hasSavedScore;
     }
 
     function finishGame(message, type) {
@@ -195,6 +209,11 @@ function initBlackjack() {
         if (state.phase === "PLAYER_TURN" || state.phase === "DEALER_TURN" || state.isBusy) {
             return;
         }
+        isSavingScore = false;
+        hasSavedScore = false;
+        saveScoreBtnEl.textContent = "점수 저장";
+        saveStatusEl.textContent = "";
+        saveStatusEl.classList.remove("win", "lose");
         state.isBusy = true;
         state.deck = createShuffledDeck();
         state.playerHand = [drawCard(), drawCard()].filter(Boolean);
@@ -263,9 +282,45 @@ function initBlackjack() {
         judgeFinalHands();
     }
 
+    function getBlackjackFinalScore() {
+        if (state.resultType === "win") {
+            return calculateScore(state.playerHand);
+        }
+        if (state.resultType === "draw") {
+            return 10;
+        }
+        return 0;
+    }
+
+    async function handleSaveScore() {
+        if (state.phase !== "RESULT" || isSavingScore || hasSavedScore) {
+            return;
+        }
+        isSavingScore = true;
+        saveScoreBtnEl.textContent = "저장 중...";
+        saveStatusEl.textContent = "";
+        saveStatusEl.classList.remove("win", "lose");
+        render();
+
+        try {
+            await saveScore(nicknameInputEl.value, "blackjack", getBlackjackFinalScore());
+            hasSavedScore = true;
+            saveStatusEl.textContent = "점수가 저장되었습니다!";
+            saveStatusEl.classList.add("win");
+        } catch (error) {
+            saveStatusEl.textContent = error?.message || "점수 저장에 실패했습니다.";
+            saveStatusEl.classList.add("lose");
+        } finally {
+            isSavingScore = false;
+            saveScoreBtnEl.textContent = hasSavedScore ? "저장 완료" : "점수 저장";
+            render();
+        }
+    }
+
     hitBtn.addEventListener("click", handleHit);
     standBtn.addEventListener("click", handleStand);
     newGameBtn.addEventListener("click", startNewGame);
+    saveScoreBtnEl.addEventListener("click", handleSaveScore);
 
     render();
 }
