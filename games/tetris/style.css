@@ -2,6 +2,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -129,6 +133,45 @@ body {
     margin: 0;
     font-weight: 700;
     font-size: 15px;
+}
+
+.score-save-area {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.nickname-input {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background-color: #0B1024;
+    color: #F8FAFC;
+    font-family: inherit;
+    font-size: 15px;
+    width: min(100%, 200px);
+}
+
+.nickname-input:focus-visible {
+    outline: 3px solid #38BDF8;
+    outline-offset: 2px;
+}
+
+.nickname-input:disabled {
+    background-color: #334155;
+    color: #94A3B8;
+    cursor: not-allowed;
+}
+
+.save-status {
+    width: 100%;
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .win {

@@ -1,3 +1,5 @@
+import { saveScore } from "../../lib/scores.js";
+
 const COLS = 10;
 const ROWS = 20;
 const CELL_SIZE = 24;
@@ -245,6 +247,10 @@ function initTetris() {
     const aiGarbageFillEl = document.querySelector("#ai-garbage-fill");
     const aiGarbageCountEl = document.querySelector("#ai-garbage-count");
     const touchBtns = document.querySelectorAll(".btn-touch");
+    const scoreSaveAreaEl = document.querySelector("#score-save-area");
+    const nicknameInputEl = document.querySelector("#nickname-input");
+    const saveScoreBtnEl = document.querySelector("#save-score-btn");
+    const saveStatusEl = document.querySelector("#save-status");
 
     let phase = "READY";
     let difficulty = difficultyEl.value;
@@ -255,6 +261,8 @@ function initTetris() {
     let playerDropAcc = 0;
     let aiDropAcc = 0;
     let aiTickAcc = 0;
+    let isSavingScore = false;
+    let hasSavedScore = false;
 
     function spawnPiece(side) {
         if (!side.nextType) {
@@ -516,6 +524,9 @@ function initTetris() {
         touchBtns.forEach((btn) => {
             btn.disabled = !isPlaying;
         });
+        scoreSaveAreaEl.hidden = !isOver;
+        nicknameInputEl.disabled = !isOver || isSavingScore || hasSavedScore;
+        saveScoreBtnEl.disabled = !isOver || isSavingScore || hasSavedScore;
     }
 
     function endGame(winner) {
@@ -613,6 +624,11 @@ function initTetris() {
         lastTime = 0;
 
         phase = "PLAYING";
+        isSavingScore = false;
+        hasSavedScore = false;
+        saveScoreBtnEl.textContent = "점수 저장";
+        saveStatusEl.textContent = "";
+        saveStatusEl.classList.remove("win", "lose");
         statusMessageEl.classList.remove("win", "lose");
         statusMessageEl.textContent = "대전 진행 중!";
 
@@ -675,8 +691,34 @@ function initTetris() {
         });
     });
 
+    async function handleSaveScore() {
+        if (phase !== "GAME_OVER" || isSavingScore || hasSavedScore) {
+            return;
+        }
+        isSavingScore = true;
+        saveScoreBtnEl.textContent = "저장 중...";
+        saveStatusEl.textContent = "";
+        saveStatusEl.classList.remove("win", "lose");
+        updateControlState();
+
+        try {
+            await saveScore(nicknameInputEl.value, "tetris", player.score);
+            hasSavedScore = true;
+            saveStatusEl.textContent = "점수가 저장되었습니다!";
+            saveStatusEl.classList.add("win");
+        } catch (error) {
+            saveStatusEl.textContent = error?.message || "점수 저장에 실패했습니다.";
+            saveStatusEl.classList.add("lose");
+        } finally {
+            isSavingScore = false;
+            saveScoreBtnEl.textContent = hasSavedScore ? "저장 완료" : "점수 저장";
+            updateControlState();
+        }
+    }
+
     startBtn.addEventListener("click", startNewMatch);
     restartBtn.addEventListener("click", startNewMatch);
+    saveScoreBtnEl.addEventListener("click", handleSaveScore);
 
     updateControlState();
     renderAll();
