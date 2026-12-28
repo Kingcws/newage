@@ -39,76 +39,30 @@ $("#leave").addEventListener("click", () => {
 });
 
 $("#join").addEventListener("click", async () => {
-    if (isJoining) return;
-
-    const room = $("#room").value.trim();
-    if (!/^[a-zA-Z0-9_-]{1,30}$/.test(room)) {
-        setStatus("방 이름은 영문·숫자·밑줄(_)·하이픈(-) 1~30자로 입력하세요.");
-        return;
-    }
-
-    isJoining = true;
     $("#join").disabled = true;
-    $("#ready").disabled = true;
-    setStatus(`"${room}" 방에 연결하는 중...`);
-
     try {
-        await leave(true);
-        isJoining = true;
-        $("#join").disabled = true;
-        setStatus(`"${room}" 방에 연결하는 중...`);
-
-        const c = supabase.channel("arcade:" + room);
-        channel = c;
-
-        c.subscribe((status) => {
+        await leave();
+        const room = $("#room").value.trim(), nickname = $("#nickname").value.trim();
+        if (!/^[a-zA-Z0-9_-]{1,30}$/.test(room) || !nickname || nickname.length > 20) { $("#status").textContent = "입력 확인"; return; }
+        const c = supabase.channel("arcade:" + room, { config: { presence: { key: crypto.randomUUID() } } }); channel = c;
+        c.on("presence", { event: "sync" }, () => {
             if (channel !== c) return;
-
-            if (status === "SUBSCRIBED") {
-                isJoining = false;
-                $("#join").disabled = false;
-                $("#ready").disabled = false;
-                setStatus(`"${room}" 방에 입장했습니다. (연결 성공)`);
-                return;
+            $("#members").replaceChildren();
+            for (const member of Object.values(c.presenceState()).flat()) {
+                const li = document.createElement("li"); li.textContent = String(member.nickname || "익명").slice(0, 20); $("#members").append(li);
             }
-
-            if (status === "CHANNEL_ERROR") {
-                channel = null;
-                isJoining = false;
-                $("#join").disabled = false;
-                $("#ready").disabled = true;
-                setStatus("방 연결 중 오류가 발생했습니다. 잠시 후 다시 입장해 주세요.");
-                cleanupChannel(c);
-                return;
-            }
-
-            if (status === "TIMED_OUT") {
-                channel = null;
-                isJoining = false;
-                $("#join").disabled = false;
-                $("#ready").disabled = true;
-                setStatus("서버 응답 시간이 초과되었습니다. 네트워크를 확인하고 다시 시도하세요.");
-                cleanupChannel(c);
-                return;
-            }
-
-            if (status === "CLOSED") {
-                isJoining = false;
-                $("#join").disabled = false;
-                $("#ready").disabled = true;
-                setStatus("방 연결이 종료되었습니다.");
-                return;
-            }
-
-            setStatus(`연결 상태 확인 중... (${status})`);
+        }).on("broadcast", { event: "ready" }, ({ payload }) => {
+            if (channel === c) $("#message").textContent = String(payload.nickname || "익명").slice(0, 20) + " 준비 완료";
+        }).subscribe(async status => {
+            if (channel !== c) return;
+            $("#status").textContent = status;
+            if (status === "SUBSCRIBED") { await c.track({ nickname }); if (channel === c) $("#ready").disabled = false; }
+            else $("#ready").disabled = true;
         });
-    } catch {
-        channel = null;
-        isJoining = false;
-        $("#join").disabled = false;
-        $("#ready").disabled = true;
-        setStatus("연결 중 문제가 발생했습니다. 다시 시도해 주세요.");
-    }
+    } finally { $("#join").disabled = false; }
+});
+$("#ready").addEventListener("click", async () => {
+    if (channel) await channel.send({ type: "broadcast", event: "ready", payload: { nickname: $("#nickname").value.trim().slice(0, 20) } });
 });
 
 window.addEventListener("beforeunload", () => {
