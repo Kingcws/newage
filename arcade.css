@@ -33,6 +33,7 @@ body {
     flex-wrap: wrap;
 }
 
+.multi-link,
 .lobby-link,
 .ranking-link {
     display: inline-flex;
@@ -46,6 +47,19 @@ body {
     font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
+}
+
+.multi-link {
+    background-color: #7C3AED;
+}
+
+.multi-link:hover {
+    background-color: #6D28D9;
+}
+
+.multi-link:focus-visible {
+    outline: 3px solid #7C3AED;
+    outline-offset: 2px;
 }
 
 .lobby-link {

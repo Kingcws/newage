@@ -19,6 +19,30 @@ a {
     color: #91caff;
 }
 
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #8bd4c4;
+    color: #102b29;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.nav-btn:hover {
+    opacity: 0.9;
+}
+
 h1,
 h2 {
     margin: 12px 0;
