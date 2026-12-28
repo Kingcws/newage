@@ -1,14 +1,44 @@
 <!doctype html>
 <html lang="ko">
-<meta charset="utf-8">
-<title>대기방</title><a href="index.html">홈</a>
-<h1>실시간 대기방</h1>
-<input id="nickname" maxlength="20" placeholder="별명">
-<input id="room" maxlength="30" value="classroom">
-<button id="join">입장</button><button id="ready" disabled>준비</button><button id="leave">퇴장</button>
-<p id="status"></p>
-<ul id="members"></ul>
-<p id="message"></p>
-<script type="module" src="lobby.js"></script>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>웹 오락실 채팅방</title>
+    <link rel="stylesheet" href="lobby.css">
+    <script type="module" src="lobby.js"></script>
+</head>
+
+<body>
+    <main class="room">
+        <a href="index.html">← 오락실 홈</a>
+        <h1>실시간 채팅방</h1>
+        <p id="status" role="status">입장 전</p>
+        <form id="join-form">
+            <label>별명 <input id="nickname" maxlength="20" placeholder="학생A" required></label>
+            <label>방 이름 <input id="room" maxlength="30" value="classroom" required></label>
+            <button id="join">입장</button>
+            <button id="leave" type="button" disabled>퇴장</button>
+        </form>
+        <section class="layout">
+            <aside>
+                <h2>접속자</h2>
+                <ul id="members"></ul>
+                <button id="ready" type="button" disabled>게임 준비</button>
+            </aside>
+            <section class="chat">
+                <h2>대화</h2>
+                <ul id="messages" role="log" aria-label="대화 목록"></ul>
+                <form id="chat-form">
+                    <label for="message">메시지</label>
+                    <input id="message" maxlength="200" placeholder="메시지를 입력하세요" disabled required>
+                    <button id="send" disabled>전송</button>
+                </form>
+            </section>
+        </section>
+        <p class="note">공개 실습방입니다. 개인정보를 입력하지 마세요.
+            대화는 저장되지 않습니다.</p>
+    </main>
+</body>
 
 </html>
