@@ -33,7 +33,6 @@ body {
     flex-wrap: wrap;
 }
 
-.multi-link,
 .lobby-link,
 .ranking-link {
     display: inline-flex;
@@ -42,47 +41,31 @@ body {
     min-height: 44px;
     padding: 8px 14px;
     border-radius: 10px;
-    color: #FFFFFF;
     text-decoration: none;
     font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
 }
 
-.multi-link {
-    background-color: #7C3AED;
-}
-
-.multi-link:hover {
-    background-color: #6D28D9;
-}
-
-.multi-link:focus-visible {
-    outline: 3px solid #7C3AED;
-    outline-offset: 2px;
-}
-
 .lobby-link {
-    background-color: #059669;
+    background-color: #10B981;
+    color: #052E16;
 }
 
 .lobby-link:hover {
-    background-color: #047857;
-}
-
-.lobby-link:focus-visible {
-    outline: 3px solid #059669;
-    outline-offset: 2px;
+    background-color: #34D399;
 }
 
 .ranking-link {
     background-color: #2563EB;
+    color: #FFFFFF;
 }
 
 .ranking-link:hover {
     background-color: #1D4ED8;
 }
 
+.lobby-link:focus-visible,
 .ranking-link:focus-visible {
     outline: 3px solid #2563EB;
     outline-offset: 2px;
