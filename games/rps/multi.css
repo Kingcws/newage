@@ -36,6 +36,7 @@ label {
 input,
 button {
     font: inherit;
+    min-height: 44px;
     padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid #6e839b;
@@ -46,29 +47,23 @@ input {
 }
 
 button {
+    min-width: 44px;
     background: #9de8c6;
     color: #12382e;
     font-weight: 700;
     cursor: pointer;
 }
 
-button:disabled {
-    opacity: .45;
-    cursor: default;
-}
-
+a:focus-visible,
 input:focus-visible,
 button:focus-visible {
     outline: 3px solid #9ad9ff;
     outline-offset: 2px;
 }
 
-.code-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0;
+button:disabled {
+    opacity: .45;
+    cursor: default;
 }
 
 .score {
@@ -95,7 +90,6 @@ button:focus-visible {
 }
 
 #code {
-    margin: 0;
     color: #ade8d7;
     font-weight: bold;
 }
@@ -114,4 +108,30 @@ button:focus-visible {
     body {
         padding: 12px;
     }
+
+    label {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    label input {
+        flex: 1;
+        max-width: 210px;
+    }
+}
+
+#room-list {
+    list-style: none;
+    padding: 0
+}
+
+#room-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0;
+    padding: 8px;
+    background: #24364d;
+    border-radius: 8px
 }
