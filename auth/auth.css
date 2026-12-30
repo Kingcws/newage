@@ -2,93 +2,121 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     background: #eef2f7;
     color: #17233a;
     font: 16px/1.6 system-ui, sans-serif;
-    padding: 24px;
+    padding: 24px 16px;
 }
 
 main {
     max-width: 460px;
-    margin: 5vh auto;
+    margin: 4vh auto;
     background: white;
     padding: 24px;
     border-radius: 16px;
     box-shadow: 0 8px 24px #18233a15;
 }
 
+.auth-nav {
+    margin-bottom: 8px;
+}
+
+h1 {
+    margin: 4px 0 8px;
+}
+
+.notice {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #475569;
+}
+
 label {
     display: block;
     margin: 12px 0;
+    font-weight: 600;
 }
 
 input,
 button {
     display: block;
     width: 100%;
-    padding: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    margin-top: 6px;
     font: inherit;
     border: 1px solid #a9b4c6;
     border-radius: 8px;
 }
 
+.password-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.password-wrap input {
+    margin-top: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+.toggle-pw {
+    width: auto;
+    min-width: 68px;
+    margin-top: 0;
+    background: #e2e8f0;
+    color: #1e293b;
+    border-color: #cbd5e1;
+    font-weight: 700;
+}
+
 button {
     background: #245abb;
     color: white;
+    font-weight: 700;
     cursor: pointer;
+    border: none;
 }
 
 button:disabled {
-    opacity: .6;
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 a {
     color: #245abb;
+    font-weight: 600;
 }
 
+a:focus-visible,
 input:focus-visible,
-button:focus-visible,
-a:focus-visible {
-    outline: 3px solid #245abb;
+button:focus-visible {
+    outline: 3px solid #2563eb;
     outline-offset: 2px;
 }
 
-.profile-section {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #d7dfeb;
-}
-
-.readonly-list {
-    margin: 0 0 12px;
-    padding: 12px;
-    background: #f5f8fc;
-    border-radius: 10px;
-}
-
-.readonly-list dt {
-    font-size: 13px;
-    color: #4f5f78;
-}
-
-.readonly-list dd {
-    margin: 2px 0 10px;
+#status {
+    margin: 14px 0 0;
     font-weight: 700;
 }
 
-.readonly-list dd:last-child {
-    margin-bottom: 0;
+#status.error {
+    color: #dc2626;
 }
 
-.btn-logout {
-    margin-top: 12px;
-    background: #c81e45;
-    border-color: #c81e45;
+#status.success {
+    color: #15803d;
 }
 
-.scores-placeholder {
-    color: #4f5f78;
-    font-size: 14px;
+.receipt,
+.alt-link {
+    margin-top: 14px;
 }

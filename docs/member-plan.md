@@ -1,37 +1,65 @@
-# 웹 오락실 회원 기능 기획서 (Plan)
+# 웹 오락실 회원 기능 기획서 (`member-plan.md`)
 
-## 1. 목표
-- 기존 웹 오락실(가위바위보·테트리스·블랙잭·실시간 채팅방·2인 대전)에 **Supabase Auth 기반 회원 기능**을 추가한다.
-- **수업용 가상 정보**만 사용해 **ID · 이름 · 생년월일 · 비밀번호(12자 이상)**로 회원가입하고, **ID와 비밀번호**로만 로그인할 수 있게 설계한다.
-- 회원은 **본인 정보만 조회**하고, 수정은 **이름(`display_name`)만** 가능하도록 DB(RLS + 컬럼 권한)와 화면을 함께 설계한다.
-- 별도 Supabase 실습 프로젝트에서 검증하며, 기존 게임 로직·랭킹·운영 DB는 보존한다.
+> 기존 웹 오락실(`index.html`, 게임 3종, 실시간 랭킹, 채팅방, 2인 대전)을 그대로 보존하면서, 회원 가입·로그인·마이페이지 기능을 추가하기 위한 기획서입니다.
 
-## 2. 범위 및 원칙
-- **가상 정보 전용**: 실제 이름·실제 생년월일·개인 이메일 등 개인정보를 입력하지 않도록 화면에 안내한다. 생년월일은 자유 입력(검증 없음)으로 처리한다.
-- **ID 전용 인증 구조**: Supabase Auth는 내부적으로 이메일 형식을 요구하므로, 입력받은 `ID`를 내부 가상 이메일(`{id}@edu-arcade.invalid`)로 자동 변환해 가입·로그인한다. (실습 프로젝트 Auth 설정에서 `Confirm email = OFF` 필요)
-- **중복 및 보안**: 1계정 1프로필(`user_id` PK), 회원 ID 대소문자 무시 유니크 인덱스, 비밀번호 12자 이상, 공개용 `publishable` 키만 사용.
-- **기존 기능 보존**: 비로그인 사용자도 기존 1인용 게임, 랭킹, 채팅방, 2인 대전을 그대로 이용할 수 있다.
+---
 
-## 3. 메인 페이지 및 화면 구성
-- **메인 페이지 (`index.html`) 상단 버튼 설계**
-  - **공통 노출**: `채팅방`(`lobby.html`), `멀티 대전 입장`(`games/rps/multi.html`), `랭킹`(`ranking.html`)
-  - **비로그인 시**: `가입`(`auth/signup.html`), `로그인`(`auth/login.html`)
-  - **로그인 시**: `마이페이지`(`auth/profile.html`, 본인 이름 표시), `로그아웃`
-- **회원 페이지 (`auth/`)**
-  - `auth/signup.html`, `auth/signup.js`: 회원가입 (ID, 이름, 생년월일, 비밀번호 12자 이상, 비밀번호 확인)
-  - `auth/login.html`, `auth/login.js`: 로그인 (ID, 비밀번호)
-  - `auth/profile.html`, `auth/profile.js`: 마이페이지 (보호 경로, 본인 ID·이름·생년월일·가입일 조회, 이름만 수정, 로그아웃)
-  - `auth/auth.css`: 회원 페이지 공통 스타일
-- **공통 모듈 (`lib/`)**
-  - `lib/auth.js`: ID→가상 이메일 변환, 가입·로그인·로그아웃·본인 프로필 조회·이름 수정 공통 함수
-  - `lib/member-nav.js`: 메인 등 상단 회원 버튼 상태 전환(`가입/로그인` ↔ `마이페이지/로그아웃`)
-  - `lib/member-scores.js`: 로그인 회원 기준 점수 조회/연동 헬퍼
-- **문서 (`docs/`)**
-  - `docs/member-plan.md`, `docs/member-spec.md`, `docs/member-schema.sql`
+## 1. 목적 및 범위
 
-## 4. 진행 단계
-1. **기획·명세·스키마 확정** (`docs/member-plan.md`, `docs/member-spec.md`, `docs/member-schema.sql`)
-2. **실습 프로젝트 DB·Auth 설정 (사용자 직접 실행)**: `docs/member-schema.sql` 실행, Email Confirm OFF, 최소 비밀번호 길이 12 설정
-3. **공통 모듈 구현** (`lib/auth.js`, `lib/member-nav.js`, `lib/member-scores.js`)
-4. **회원 UI·로직 구현** (`auth/auth.css`, `auth/signup.*`, `auth/login.*`, `auth/profile.*`)
-5. **메인 네비게이션 연동 및 테스트**: `index.html` 버튼 연동 후 가입·ID 중복·로그인·마이페이지·이름만 수정·로그아웃 검증
+| 항목 | 내용 |
+|---|---|
+| 목적 | 기존 오락실에 간단한 회원 계정을 도입해 로그인 상태 확인, 마이페이지, 향후 회원 점수 연동을 지원한다. |
+| 인증 방식 | Supabase Auth 또는 교육용 회원 테이블 연동 (실제 구현은 다음 장에서 진행) |
+| 개인정보 원칙 | **가상 정보(테스트용 ID·이름·임의 생년월일)만 사용**하며, 실제 개인정보를 입력하지 않는다. |
+| 보존 대상 | 기존 게임(`games/rps`, `games/tetris`, `games/blackjack`), 랭킹(`ranking.html`, `lib/scores.js`), 채팅방(`lobby.html`), 2인 대전(`games/rps/multi.html`), `lib/supabase.js`, `lib/rooms.js` 및 기존 RLS |
+
+---
+
+## 2. 회원 입력 항목 및 정책
+
+### 2.1 회원가입 (4개 항목)
+1. **ID**: 필수 입력, 앞뒤 공백 제거 후 소문자 기준 **영문 소문자·숫자·밑줄(`_`) `3~20자`**, **중복 불가** (Supabase Auth 연동 시 내부적으로 `<id>@arcade.local` 가상 이메일 형식으로 매핑)
+2. **이름**: 필수 입력 (가상 닉네임/이름 사용)
+3. **생년월일**: **필수 입력**으로 포함하되, **날짜 형식·유효성·연령 검증을 수행하지 않음**
+4. **비밀번호**: 필수 입력, **최소 12자 이상**
+
+> **인증 설정 전제**: 가상 이메일 매핑 방식을 사용하므로, 다음 장 구현 전 Supabase Dashboard(Authentication → Providers → Email)에서 **Confirm email 옵션을 비활성화**해야 가입 직후 로그인이 가능합니다.
+
+### 2.2 로그인
+- **ID**와 **비밀번호** 2개 항목만으로 로그인한다.
+
+### 2.3 마이페이지 (`auth/profile.html`) 및 점수 연계
+- 로그인한 회원의 ID, 이름, 생년월일 등 기본 프로필과 내 기록 요약을 확인한다.
+- 기존 `scores` 테이블의 익명 저장·TOP 5 랭킹은 그대로 보존하며, `member-scores.js` 연동 시에는 기존 `scores`에 선택적 `user_id`(NULL 허용)를 추가하거나 회원 전용 조회 함수를 통해 비로그인 기능과 충돌 없이 확장한다.
+- 비로그인 상태에서 직접 접근하면 로그인 페이지(`auth/login.html`)로 안내 또는 이동한다.
+
+---
+
+## 3. 메인 화면(`index.html`) 연계 설계
+
+- **기존 입장 버튼 유지**: `⚔️ 2인 대전`(`games/rps/multi.html`), `💬 채팅방`(`lobby.html`), `🏆 랭킹`(`ranking.html`) 버튼을 그대로 유지한다.
+- **회원 상태별 버튼 전환 (`lib/member-nav.js`)**:
+  - **비로그인 상태**: `회원가입`(`auth/signup.html`), `로그인`(`auth/login.html`) 버튼 표시
+  - **로그인 상태**: `마이페이지`(`auth/profile.html`), `로그아웃` 버튼(및 로그인한 ID/이름 표시) 전환
+- **모바일·PC 대응**: `768px` 미만 모바일에서도 상단 버튼들이 겹치거나 가로 스크롤이 생기지 않도록 줄바꿈(`flex-wrap`) 및 `44×44px` 이상 터치 크기를 유지한다.
+
+---
+
+## 4. 예정 파일 구조 (구현은 다음 장에서 진행)
+
+```text
+web-arcade/
+├── auth/
+│   ├── signup.html / signup.js   # 회원가입 화면 및 검증·요청
+│   ├── login.html  / login.js    # 로그인 화면 및 세션 처리
+│   ├── profile.html / profile.js # 마이페이지 (회원 정보·내 기록)
+│   └── auth.css                  # 인증/프로필 공통 스타일
+├── lib/
+│   ├── auth.js                   # 가입·로그인·로그아웃·세션 조회 공통 모듈
+│   ├── member-nav.js             # 메인 상단 회원 버튼 상태 제어
+│   └── member-scores.js          # 회원별 점수 조회/연동 확장용 모듈
+└── docs/
+    ├── member-plan.md            # 본 기획서
+    ├── member-spec.md            # 기능 명세서
+    └── member-schema.sql         # 회원 테이블·RLS 스키마 (다음 장 작성)
+```
