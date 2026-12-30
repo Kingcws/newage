@@ -1,4 +1,4 @@
-import { topMemberScores } from "./lib/member-scores.js";
+import { memberTop5 } from "./lib/member-scores.js";
 import { supabase } from "./lib/supabase.js";
 
 const CATEGORY_LABELS = {
@@ -58,9 +58,9 @@ function initArcadePortal() {
         }
 
         try {
-            const rows = await topMemberScores(game);
+            const rows = await memberTop5(game);
             listEl.replaceChildren();
-            if (rows.length === 0) {
+            if (!rows || rows.length === 0) {
                 listEl.hidden = true;
                 statusEl.hidden = false;
                 statusEl.dataset.state = "empty";
@@ -72,7 +72,7 @@ function initArcadePortal() {
                 const li = document.createElement("li");
                 const nameSpan = document.createElement("span");
                 nameSpan.className = "mini-name";
-                nameSpan.textContent = row.nickname;
+                nameSpan.textContent = row.display_name ?? row.name ?? row.nickname ?? "익명";
 
                 const scoreSpan = document.createElement("span");
                 scoreSpan.className = "mini-score";

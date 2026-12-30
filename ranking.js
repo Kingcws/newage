@@ -1,4 +1,4 @@
-import { topMemberScores } from "./lib/member-scores.js";
+import { memberTop5 } from "./lib/member-scores.js";
 
 const game = document.querySelector("#game");
 const list = document.querySelector("#list");
@@ -28,11 +28,11 @@ async function load() {
     setStatus("loading", "불러오는 중...");
 
     try {
-        const rows = await topMemberScores(game.value);
+        const rows = await memberTop5(game.value);
         if (id !== request) {
             return;
         }
-        if (rows.length === 0) {
+        if (!rows || rows.length === 0) {
             setStatus("empty", "아직 등록된 기록이 없습니다.");
             return;
         }
@@ -40,7 +40,7 @@ async function load() {
             const li = document.createElement("li");
             const nameSpan = document.createElement("span");
             nameSpan.className = "rank-name";
-            nameSpan.textContent = row.nickname;
+            nameSpan.textContent = row.display_name ?? row.name ?? row.nickname ?? "익명";
 
             const scoreSpan = document.createElement("span");
             scoreSpan.className = "rank-score";

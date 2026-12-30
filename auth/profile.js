@@ -1,6 +1,6 @@
 import { supabase } from "../lib/supabase.js";
 import { currentUser, saveProfile, logout } from "../lib/auth.js";
-import { myMemberScores } from "../lib/member-scores.js";
+import { myScores } from "../lib/member-scores.js";
 
 const GAME_NAMES = {
     rps: "가위바위보",
@@ -48,22 +48,25 @@ async function init() {
         const listEl = $("my-scores");
         listEl.replaceChildren();
         try {
-            const rows = await myMemberScores();
-            if (rows.length === 0) {
+            const rows = await myScores();
+            if (!rows || rows.length === 0) {
                 const li = document.createElement("li");
-                li.textContent = "아직 저장된 기록이 없습니다.";
+                li.textContent = "아직 게임 기록이 없습니다.";
                 listEl.append(li);
                 return;
             }
             for (const row of rows) {
                 const li = document.createElement("li");
                 const gameLabel = GAME_NAMES[row.game] || row.game;
-                li.textContent = `${gameLabel} · ${row.score}점`;
+                const dateLabel = row.created_at
+                    ? " · " + new Date(row.created_at).toLocaleDateString("ko-KR")
+                    : "";
+                li.textContent = `${gameLabel} · ${row.score}점${dateLabel}`;
                 listEl.append(li);
             }
         } catch {
             const li = document.createElement("li");
-            li.textContent = "내 게임 기록을 불러오지 못했습니다.";
+            li.textContent = "기록 조회에 실패했습니다.";
             listEl.append(li);
         }
     }
