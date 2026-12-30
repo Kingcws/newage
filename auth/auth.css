@@ -54,3 +54,41 @@ a:focus-visible {
     outline: 3px solid #245abb;
     outline-offset: 2px;
 }
+
+.profile-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #d7dfeb;
+}
+
+.readonly-list {
+    margin: 0 0 12px;
+    padding: 12px;
+    background: #f5f8fc;
+    border-radius: 10px;
+}
+
+.readonly-list dt {
+    font-size: 13px;
+    color: #4f5f78;
+}
+
+.readonly-list dd {
+    margin: 2px 0 10px;
+    font-weight: 700;
+}
+
+.readonly-list dd:last-child {
+    margin-bottom: 0;
+}
+
+.btn-logout {
+    margin-top: 12px;
+    background: #c81e45;
+    border-color: #c81e45;
+}
+
+.scores-placeholder {
+    color: #4f5f78;
+    font-size: 14px;
+}

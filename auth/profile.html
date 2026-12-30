@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>마이페이지</title>
+    <link rel="stylesheet" href="auth.css">
+    <script type="module" src="profile.js"></script>
+</head>
+
+<body>
+    <main>
+        <p><a href="../index.html">← 오락실 홈</a></p>
+        <h1>마이페이지</h1>
+        <p id="status" role="status">회원 정보를 불러오는 중...</p>
+
+        <section id="profile-view" hidden>
+            <dl class="readonly-list">
+                <dt>ID (읽기 전용)</dt>
+                <dd id="view-id">-</dd>
+                <dt>가상 생년월일 (읽기 전용)</dt>
+                <dd id="view-birth">-</dd>
+            </dl>
+
+            <form id="name-form">
+                <label>이름 (수정 가능)
+                    <input id="edit-name" required maxlength="20" placeholder="이름 입력 (1~20자)">
+                </label>
+                <button id="save-name-btn">이름 저장</button>
+            </form>
+        </section>
+
+        <section id="complete-view" hidden>
+            <p>기존 계정의 프로필 정보가 아직 저장되지 않았습니다. 아래 정보를 입력해 프로필을 완료하세요. (새 계정은 만들지 않습니다.)</p>
+            <form id="complete-form">
+                <label>ID (읽기 전용)
+                    <input id="complete-id" readonly>
+                </label>
+                <label>이름 (가상 이름)
+                    <input id="complete-name" required maxlength="20" placeholder="이름 입력 (1~20자)">
+                </label>
+                <label>가상 생년월일
+                    <input id="complete-birth" type="date" required>
+                </label>
+                <button id="complete-btn">프로필 완료</button>
+            </form>
+        </section>
+
+        <section id="my-scores" class="profile-section" aria-label="내 게임 기록">
+            <h2>내 게임 기록</h2>
+            <p id="my-scores-status" class="scores-placeholder">내 게임 기록은 67장에서 연결될 예정입니다.</p>
+            <ul id="my-scores-list" hidden></ul>
+        </section>
+
+        <button id="logout-btn" type="button" class="btn-logout">로그아웃</button>
+    </main>
+</body>
+
+</html>
