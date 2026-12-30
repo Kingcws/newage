@@ -78,12 +78,35 @@ button {
     font-weight: 700;
 }
 
+input[readonly] {
+    background: #f1f5f9;
+    color: #475569;
+    cursor: default;
+}
+
 button {
     background: #245abb;
     color: white;
     font-weight: 700;
     cursor: pointer;
     border: none;
+}
+
+.btn-secondary {
+    margin-top: 14px;
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.scores-box {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.scores-box h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
 }
 
 button:disabled {

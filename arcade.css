@@ -34,6 +34,7 @@ body {
 }
 
 .auth-link,
+.auth-btn,
 .multi-link,
 .lobby-link,
 .ranking-link {
@@ -42,11 +43,14 @@ body {
     gap: 6px;
     min-height: 44px;
     padding: 8px 14px;
+    border: none;
     border-radius: 10px;
     text-decoration: none;
+    font-family: inherit;
     font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
+    cursor: pointer;
 }
 
 .auth-link {
@@ -56,6 +60,20 @@ body {
 
 .auth-link:hover {
     background-color: #CBD5E1;
+}
+
+.auth-btn {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+.auth-btn:hover:not(:disabled) {
+    background-color: #FECACA;
+}
+
+.auth-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .multi-link {
@@ -86,11 +104,24 @@ body {
 }
 
 .auth-link:focus-visible,
+.auth-btn:focus-visible,
 .multi-link:focus-visible,
 .lobby-link:focus-visible,
 .ranking-link:focus-visible {
     outline: 3px solid #2563EB;
     outline-offset: 2px;
+}
+
+.member-notice {
+    max-width: 1280px;
+    margin: 12px auto 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background-color: #FEF3C7;
+    color: #92400E;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
 }
 
 .brand {

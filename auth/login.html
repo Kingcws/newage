@@ -1,1 +1,39 @@
+<!doctype html>
+<html lang="ko">
 
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>로그인</title>
+    <link rel="stylesheet" href="auth.css">
+    <script type="module" src="login.js"></script>
+</head>
+
+<body>
+    <main>
+        <nav class="auth-nav" aria-label="페이지 이동">
+            <a href="../index.html">← 오락실 홈</a>
+        </nav>
+        <h1>로그인</h1>
+        <form id="login">
+            <label>ID
+                <input id="id" required maxlength="20" autocomplete="username" placeholder="가입한 ID 입력">
+            </label>
+            <label>비밀번호
+                <div class="password-wrap">
+                    <input id="password" type="password" required minlength="12" autocomplete="current-password" placeholder="12자 이상 입력">
+                    <button id="toggle-pw" type="button" class="toggle-pw" aria-label="비밀번호 표시 전환">보기</button>
+                </div>
+            </label>
+            <button id="submit-btn" type="submit">로그인</button>
+        </form>
+        <p id="status" role="status" aria-live="polite"></p>
+        <section id="already-logged-in" class="receipt" hidden>
+            <p><a href="../index.html">오락실 홈으로 이동</a></p>
+            <p><a href="profile.html">마이페이지로 이동</a></p>
+        </section>
+        <p class="alt-link"><a href="signup.html">처음이신가요? 회원가입</a></p>
+    </main>
+</body>
+
+</html>
