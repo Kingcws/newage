@@ -1,5 +1,6 @@
 import { supabase } from "./lib/supabase.js";
 import { reserve, directory } from "./lib/rooms.js";
+import { requireMember } from "./lib/auth.js";
 
 const $ = id => document.getElementById(id);
 let channel = null, seat = null, busy = false, connected = false;
@@ -39,7 +40,13 @@ async function leave(message = "퇴장 완료") {
 async function start(create, code = $("room").value.trim().toLowerCase()) {
     if (busy || seat) return;
     if (!window.isSecureContext) { status("localhost 또는 HTTPS에서 실행하세요."); return; }
-    nickname = $("nickname").value.trim();
+    const auth = await requireMember();
+    if (!auth.ok) {
+        status(auth.message);
+        return;
+    }
+    nickname = $("nickname").value.trim() || auth.profile.name;
+    $("nickname").value = nickname;
     if (!nickname || nickname.length > 20) {
         status("먼저 별명(1~20자)을 입력하세요.");
         $("nickname").focus();
@@ -60,6 +67,7 @@ async function start(create, code = $("room").value.trim().toLowerCase()) {
         seat.keepAlive(() => { leave("방 종료 또는 연결 만료 — 다시 입장하세요."); });
         const c = supabase.channel("arcade:" + seat.code, {
             config: {
+                private: true,
                 presence: { key: crypto.randomUUID() },
                 broadcast: { self: true, ack: true }
             }
@@ -118,4 +126,12 @@ window.addEventListener("pagehide", () => {
         seat.leave();
     }
 });
+(async () => {
+    const auth = await requireMember();
+    if (!auth.ok) {
+        status(auth.message + " (상단 홈에서 로그인하세요)");
+    } else if (!$("nickname").value.trim()) {
+        $("nickname").value = auth.profile.name;
+    }
+})();
 controls();

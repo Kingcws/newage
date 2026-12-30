@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase.js";
 import { reserve, directory } from "../../lib/rooms.js";
+import { requireMember } from "../../lib/auth.js";
 
 const $ = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll("[data-choice]")];
@@ -191,7 +192,12 @@ async function start(role, code = $("room").value.trim().toLowerCase()) {
     if (!window.isSecureContext || !crypto.subtle) {
         say("localhost 또는 HTTPS에서 실행하세요."); return;
     }
-    const nickname = $("name").value.trim();
+    const auth = await requireMember();
+    if (!auth.ok) {
+        say(auth.message); return;
+    }
+    const nickname = $("name").value.trim() || auth.profile.name;
+    $("name").value = nickname;
     if (!nickname || nickname.length > 20) {
         say("별명을 1~20자로 입력하세요.");
         $("name").focus();
@@ -222,7 +228,7 @@ async function start(role, code = $("room").value.trim().toLowerCase()) {
     active = true;
     say("연결 중...");
     channel = supabase.channel("rps:" + room, {
-        config: { presence: { key: me.id }, broadcast: { self: false, ack: false } }
+        config: { private: true, presence: { key: me.id }, broadcast: { self: false, ack: false } }
     });
     channel.on("presence", { event: "sync" }, () => {
         enqueue(reconcile);
@@ -274,3 +280,11 @@ window.addEventListener("pagehide", () => {
         seat.leave();
     }
 });
+(async () => {
+    const auth = await requireMember();
+    if (!auth.ok) {
+        say(auth.message);
+    } else if (!$("name").value.trim()) {
+        $("name").value = auth.profile.name;
+    }
+})();
