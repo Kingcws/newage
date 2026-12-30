@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>로그인</title>
+    <link rel="stylesheet" href="auth.css">
+    <script type="module" src="login.js"></script>
+</head>
+
+<body>
+    <main>
+        <h1>로그인</h1>
+        <form id="login">
+            <label>ID<input id="id" required maxlength="20" autocomplete="username"></label>
+            <label>비밀번호<input id="password" type="password" required autocomplete="current-password"></label>
+            <button>로그인</button>
+        </form>
+        <section id="signed-in-box" hidden>
+            <p>이미 로그인되어 있습니다. 다른 계정으로 로그인하려면 먼저 로그아웃하세요.</p>
+            <p><a href="profile.html">마이페이지</a> · <a href="../index.html">홈으로</a></p>
+            <button id="logout-btn" type="button">로그아웃</button>
+        </section>
+        <p id="status" role="status"></p>
+        <a href="signup.html">회원가입</a> · <a href="../index.html">홈</a>
+    </main>
+</body>
+
+</html>

@@ -33,6 +33,16 @@ body {
     flex-wrap: wrap;
 }
 
+.member-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.auth-link,
+.login-link,
+.logout-btn,
 .multi-link,
 .lobby-link,
 .ranking-link {
@@ -42,10 +52,60 @@ body {
     min-height: 44px;
     padding: 8px 14px;
     border-radius: 10px;
+    border: none;
     text-decoration: none;
+    font-family: inherit;
     font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
+}
+
+.auth-link {
+    background-color: #0F172A;
+    color: #FFFFFF;
+}
+
+.auth-link:hover {
+    background-color: #334155;
+}
+
+.auth-link:focus-visible {
+    outline: 3px solid #0F172A;
+    outline-offset: 2px;
+}
+
+.login-link {
+    background-color: #475569;
+    color: #FFFFFF;
+}
+
+.login-link:hover {
+    background-color: #334155;
+}
+
+.login-link:focus-visible {
+    outline: 3px solid #475569;
+    outline-offset: 2px;
+}
+
+.logout-btn {
+    background-color: #E11D48;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.logout-btn:hover:not(:disabled) {
+    background-color: #BE123C;
+}
+
+.logout-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.logout-btn:focus-visible {
+    outline: 3px solid #E11D48;
+    outline-offset: 2px;
 }
 
 .multi-link {
