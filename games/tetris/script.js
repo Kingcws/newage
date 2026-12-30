@@ -1,4 +1,5 @@
-import { saveScore } from "../../lib/scores.js";
+import { saveMemberScore } from "../../lib/member-scores.js";
+import { requireMember } from "../../lib/auth.js";
 
 const COLS = 10;
 const ROWS = 20;
@@ -263,6 +264,21 @@ function initTetris() {
     let aiTickAcc = 0;
     let isSavingScore = false;
     let hasSavedScore = false;
+    let canSaveMember = false;
+
+    async function syncMemberSaveAccess() {
+        const auth = await requireMember();
+        canSaveMember = auth.ok;
+        if (auth.ok && !nicknameInputEl.value.trim()) {
+            nicknameInputEl.value = auth.profile.name;
+        }
+        if (phase === "GAME_OVER" && !auth.ok && !hasSavedScore) {
+            saveStatusEl.textContent = auth.message;
+            saveStatusEl.classList.remove("win");
+            saveStatusEl.classList.add("lose");
+        }
+        updateControlState();
+    }
 
     function spawnPiece(side) {
         if (!side.nextType) {
@@ -525,8 +541,8 @@ function initTetris() {
             btn.disabled = !isPlaying;
         });
         scoreSaveAreaEl.hidden = !isOver;
-        nicknameInputEl.disabled = !isOver || isSavingScore || hasSavedScore;
-        saveScoreBtnEl.disabled = !isOver || isSavingScore || hasSavedScore;
+        nicknameInputEl.disabled = !isOver || !canSaveMember || isSavingScore || hasSavedScore;
+        saveScoreBtnEl.disabled = !isOver || !canSaveMember || isSavingScore || hasSavedScore;
     }
 
     function endGame(winner) {
@@ -545,6 +561,7 @@ function initTetris() {
         }
         updateControlState();
         renderAll();
+        void syncMemberSaveAccess();
     }
 
     function stepAI() {
@@ -692,7 +709,7 @@ function initTetris() {
     });
 
     async function handleSaveScore() {
-        if (phase !== "GAME_OVER" || isSavingScore || hasSavedScore) {
+        if (phase !== "GAME_OVER" || !canSaveMember || isSavingScore || hasSavedScore) {
             return;
         }
         isSavingScore = true;
@@ -702,7 +719,7 @@ function initTetris() {
         updateControlState();
 
         try {
-            await saveScore(nicknameInputEl.value, "tetris", player.score);
+            await saveMemberScore("tetris", player.score, nicknameInputEl.value);
             hasSavedScore = true;
             saveStatusEl.textContent = "점수가 저장되었습니다!";
             saveStatusEl.classList.add("win");

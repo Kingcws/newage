@@ -1,5 +1,12 @@
 import { supabase } from "../lib/supabase.js";
 import { currentUser, saveProfile, logout } from "../lib/auth.js";
+import { myMemberScores } from "../lib/member-scores.js";
+
+const GAME_NAMES = {
+    rps: "가위바위보",
+    tetris: "테트리스",
+    blackjack: "블랙잭",
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -37,8 +44,33 @@ async function init() {
     $("birth").readOnly = Boolean(profile);
     $("profile").hidden = false;
 
+    async function loadMyScores() {
+        const listEl = $("my-scores");
+        listEl.replaceChildren();
+        try {
+            const rows = await myMemberScores();
+            if (rows.length === 0) {
+                const li = document.createElement("li");
+                li.textContent = "아직 저장된 기록이 없습니다.";
+                listEl.append(li);
+                return;
+            }
+            for (const row of rows) {
+                const li = document.createElement("li");
+                const gameLabel = GAME_NAMES[row.game] || row.game;
+                li.textContent = `${gameLabel} · ${row.score}점`;
+                listEl.append(li);
+            }
+        } catch {
+            const li = document.createElement("li");
+            li.textContent = "내 게임 기록을 불러오지 못했습니다.";
+            listEl.append(li);
+        }
+    }
+
     if (profile) {
         setStatus("내 프로필", "success");
+        void loadMyScores();
     } else {
         setStatus("누락된 가입 정보를 입력해 완료하세요.");
     }

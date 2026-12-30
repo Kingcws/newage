@@ -1,4 +1,5 @@
-import { saveScore } from "../../lib/scores.js";
+import { saveMemberScore } from "../../lib/member-scores.js";
+import { requireMember } from "../../lib/auth.js";
 
 const SUITS = [
     { key: "spade", symbol: "♠", isRed: false },
@@ -123,6 +124,21 @@ function initBlackjack() {
 
     let isSavingScore = false;
     let hasSavedScore = false;
+    let canSaveMember = false;
+
+    async function syncMemberSaveAccess() {
+        const auth = await requireMember();
+        canSaveMember = auth.ok;
+        if (auth.ok && !nicknameInputEl.value.trim()) {
+            nicknameInputEl.value = auth.profile.name;
+        }
+        if (state.phase === "RESULT" && !auth.ok && !hasSavedScore) {
+            saveStatusEl.textContent = auth.message;
+            saveStatusEl.classList.remove("win");
+            saveStatusEl.classList.add("lose");
+        }
+        render();
+    }
 
     function isDealerHoleHidden() {
         if (state.phase === "PLAYER_TURN") {
@@ -170,8 +186,8 @@ function initBlackjack() {
 
         const isResult = state.phase === "RESULT";
         scoreSaveAreaEl.hidden = !isResult;
-        nicknameInputEl.disabled = !isResult || isSavingScore || hasSavedScore;
-        saveScoreBtnEl.disabled = !isResult || isSavingScore || hasSavedScore;
+        nicknameInputEl.disabled = !isResult || !canSaveMember || isSavingScore || hasSavedScore;
+        saveScoreBtnEl.disabled = !isResult || !canSaveMember || isSavingScore || hasSavedScore;
     }
 
     function finishGame(message, type) {
@@ -180,6 +196,7 @@ function initBlackjack() {
         state.resultType = type;
         state.isBusy = false;
         render();
+        void syncMemberSaveAccess();
     }
 
     function judgeFinalHands() {
@@ -293,7 +310,7 @@ function initBlackjack() {
     }
 
     async function handleSaveScore() {
-        if (state.phase !== "RESULT" || isSavingScore || hasSavedScore) {
+        if (state.phase !== "RESULT" || !canSaveMember || isSavingScore || hasSavedScore) {
             return;
         }
         isSavingScore = true;
@@ -303,7 +320,7 @@ function initBlackjack() {
         render();
 
         try {
-            await saveScore(nicknameInputEl.value, "blackjack", getBlackjackFinalScore());
+            await saveMemberScore("blackjack", getBlackjackFinalScore(), nicknameInputEl.value);
             hasSavedScore = true;
             saveStatusEl.textContent = "점수가 저장되었습니다!";
             saveStatusEl.classList.add("win");

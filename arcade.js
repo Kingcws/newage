@@ -1,4 +1,4 @@
-import { topScores } from "./lib/scores.js";
+import { topMemberScores } from "./lib/member-scores.js";
 import { supabase } from "./lib/supabase.js";
 
 const CATEGORY_LABELS = {
@@ -58,7 +58,7 @@ function initArcadePortal() {
         }
 
         try {
-            const rows = await topScores(game);
+            const rows = await topMemberScores(game);
             listEl.replaceChildren();
             if (rows.length === 0) {
                 listEl.hidden = true;
@@ -103,7 +103,7 @@ function initArcadePortal() {
             .channel("arcade-live-scores")
             .on(
                 "postgres_changes",
-                { event: "*", schema: "public", table: "scores" },
+                { event: "*", schema: "public", table: "edu_member_scores" },
                 (payload) => {
                     const changedGame = payload.new?.game || payload.old?.game;
                     if (changedGame && GAMES.includes(changedGame)) {

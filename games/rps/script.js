@@ -1,4 +1,5 @@
-import { saveScore } from "../../lib/scores.js";
+import { saveMemberScore } from "../../lib/member-scores.js";
+import { requireMember } from "../../lib/auth.js";
 
 const CHOICES = ["가위", "바위", "보"];
 const VALID_CHOICES = new Set(CHOICES);
@@ -134,6 +135,21 @@ function initGame() {
 
     let isSavingScore = false;
     let hasSavedScore = false;
+    let canSaveMember = false;
+
+    async function syncMemberSaveAccess() {
+        const auth = await requireMember();
+        canSaveMember = auth.ok;
+        if (auth.ok && !nicknameInputEl.value.trim()) {
+            nicknameInputEl.value = auth.profile.name;
+        }
+        if (gameState.state === "finished" && !auth.ok && !hasSavedScore) {
+            saveStatusEl.textContent = auth.message;
+            saveStatusEl.classList.remove("win");
+            saveStatusEl.classList.add("lose");
+        }
+        render();
+    }
 
     function render() {
         const isReady = gameState.state === "ready";
@@ -179,8 +195,8 @@ function initGame() {
 
         const isFinished = gameState.state === "finished";
         scoreSaveAreaEl.hidden = !isFinished;
-        nicknameInputEl.disabled = !isFinished || isSavingScore || hasSavedScore;
-        saveScoreBtnEl.disabled = !isFinished || isSavingScore || hasSavedScore;
+        nicknameInputEl.disabled = !isFinished || !canSaveMember || isSavingScore || hasSavedScore;
+        saveScoreBtnEl.disabled = !isFinished || !canSaveMember || isSavingScore || hasSavedScore;
     }
 
     function resetSaveState() {
@@ -231,6 +247,7 @@ function initGame() {
         if (gameState.round >= MAX_ROUNDS) {
             gameState.finalResult = judgeFinal(gameState.wins, gameState.losses) ?? "무승부";
             gameState.state = "finished";
+            void syncMemberSaveAccess();
         } else {
             gameState.state = "review";
         }
@@ -268,7 +285,7 @@ function initGame() {
     }
 
     async function handleSaveScore() {
-        if (gameState.state !== "finished" || isSavingScore || hasSavedScore) {
+        if (gameState.state !== "finished" || !canSaveMember || isSavingScore || hasSavedScore) {
             return;
         }
         isSavingScore = true;
@@ -278,7 +295,7 @@ function initGame() {
         render();
 
         try {
-            await saveScore(nicknameInputEl.value, "rps", gameState.wins);
+            await saveMemberScore("rps", gameState.wins, nicknameInputEl.value);
             hasSavedScore = true;
             saveStatusEl.textContent = "점수가 저장되었습니다!";
             saveStatusEl.classList.add("win");

@@ -1,4 +1,4 @@
-import { topScores } from "./lib/scores.js";
+import { topMemberScores } from "./lib/member-scores.js";
 
 const game = document.querySelector("#game");
 const list = document.querySelector("#list");
@@ -28,7 +28,7 @@ async function load() {
     setStatus("loading", "불러오는 중...");
 
     try {
-        const rows = await topScores(game.value);
+        const rows = await topMemberScores(game.value);
         if (id !== request) {
             return;
         }
